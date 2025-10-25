@@ -3,11 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  
-  <!-- ✅ Thêm favicon đồng hồ -->
-  <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/2948/2948195.png" type="image/png" />
 
-  <title>🕒 Bộ Đếm Thời Gian — 07:00 03/10/2025</title>
+  <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/2948/2948195.png" type="image/png" />
+  <title>Bộ Đếm Thời Gian — 07:00 03/10/2025</title>
 
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
@@ -19,6 +17,7 @@
       --text: #eaf2ff;
       --accent: #60a5fa;
       --accent-light: #93c5fd;
+      --accent-dark: #2563eb;
     }
 
     body {
@@ -40,6 +39,8 @@
       text-align: center;
       backdrop-filter: blur(10px);
       animation: fadeIn 1s ease forwards;
+      width: 90%;
+      max-width: 420px;
     }
 
     @keyframes fadeIn {
@@ -71,6 +72,31 @@
     .meta {
       font-size: 0.85rem;
       color: rgba(234,242,255,0.6);
+      margin-bottom: 0.8rem;
+    }
+
+    /* 🔵 Thanh tiến trình */
+    .progress-container {
+      background: rgba(255,255,255,0.1);
+      border-radius: 9999px;
+      overflow: hidden;
+      height: 14px;
+      margin: 0.6rem 0 1rem;
+      box-shadow: inset 0 0 4px rgba(0,0,0,0.4);
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-dark), var(--accent-light));
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    .progress-text {
+      font-size: 0.9rem;
+      color: var(--accent-light);
+      font-weight: 600;
+      margin-bottom: 0.3rem;
     }
 
     button {
@@ -108,6 +134,13 @@
     <div id="counter" class="time">-- ngày --:--:--:--</div>
     <div class="sub">Từ 07:00 sáng, ngày 03/10/2025</div>
     <div class="meta">Tính đến hiện tại — cập nhật mỗi giây</div>
+
+    <!-- 🔵 Thanh tiến trình -->
+    <div class="progress-text" id="progressText">0.00%</div>
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
     <button id="copyBtn">📋 Sao chép số liệu</button>
     <footer>
       © <span id="year"></span> Bộ Đếm 1000 Ngày | Mốc: 07:00 (Asia/Bangkok) — 03/10/2025
@@ -116,9 +149,12 @@
 
   <script>
     const startUTC = new Date('2025-10-03T00:00:00Z').getTime();
+    const endUTC = new Date('2028-06-29T00:00:00Z').getTime(); // 1000 ngày sau
     const counterEl = document.getElementById('counter');
     const copyBtn = document.getElementById('copyBtn');
     const yearEl = document.getElementById('year');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
     yearEl.textContent = new Date().getFullYear();
 
     function pad(n){return n.toString().padStart(2,'0');}
@@ -135,6 +171,7 @@
     function update(){
       const now = Date.now();
       let diff = now - startUTC;
+      const total = endUTC - startUTC;
 
       if (diff < 0) {
         const remain = Math.abs(diff);
@@ -143,10 +180,20 @@
         const h = Math.floor(remain/3600000) % 24;
         const d = Math.floor(remain/86400000);
         counterEl.textContent = `- ${d} ngày ${pad(h)}:${pad(m)}:${pad(s)} (còn lại)`;
+        progressBar.style.width = '0%';
+        progressText.textContent = '0.00%';
         return;
       }
 
+      if (diff > total) diff = total;
+
+      // cập nhật thời gian
       counterEl.textContent = formatElapsed(diff);
+
+      // cập nhật progress
+      const percent = (diff / total) * 100;
+      progressBar.style.width = percent.toFixed(2) + '%';
+      progressText.textContent = percent.toFixed(2) + '%';
     }
 
     function copyCounter(){
